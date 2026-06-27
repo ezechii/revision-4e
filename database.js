@@ -7,7 +7,7 @@ const database = {
       {
         id: "fr-ch1",
         title: "1. Classes & Fonctions de Mots",
-        videoUrl: "https://www.youtube.com/embed/g92zG_2tO1A",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "La classe grammaticale (nature) d'un mot correspond à son identité fixe (ex: nom, verbe, adjectif).",
           "La fonction d'un mot représente son rôle grammatical dans la phrase (ex: sujet, COD, COI, attribut).",
@@ -60,7 +60,7 @@ const database = {
       {
         id: "fr-ch2",
         title: "2. La Phrase Complexe",
-        videoUrl: "https://www.youtube.com/embed/N-0-D8w94w4",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "Une phrase complexe contient au moins deux verbes conjugués, donc deux propositions ou plus.",
           "Les propositions peuvent être indépendantes (juxtaposées ou coordonnées) ou dépendantes (principale et subordonnée).",
@@ -114,7 +114,7 @@ const database = {
       {
         id: "fr-ch3",
         title: "3. Les Temps du Récit",
-        videoUrl: "https://www.youtube.com/embed/9BqL9vUom4Q",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "L'imparfait exprime des actions de second plan, des habitudes ou des descriptions dans le passé.",
           "Le passé simple exprime des actions uniques, brèves et soudaines qui font progresser l'intrigue.",
@@ -167,7 +167,7 @@ const database = {
       {
         id: "fr-ch4",
         title: "4. L'Accord du Participe Passé",
-        videoUrl: "https://www.youtube.com/embed/5T5z4oMplkE",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "Le participe passé employé avec l'auxiliaire être s'accorde toujours avec le sujet.",
           "Le participe passé employé avec l'auxiliaire avoir s'accorde avec le COD si et seulement si celui-ci est placé avant le verbe.",
@@ -208,7 +208,7 @@ const database = {
       {
         id: "fr-ch5",
         title: "5. Dire l'Amour & Poésie Lyrique",
-        videoUrl: "https://www.youtube.com/embed/e_qKxXn_6kE",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "Le lyrisme est l'expression poétique de sentiments personnels et intimes tels que l'amour ou la mélancolie.",
           "La musicalité du vers (rimes, rythmes, allitérations) est essentielle pour traduire le trouble intérieur du poète.",
@@ -256,7 +256,7 @@ const database = {
       {
         id: "fr-ch6",
         title: "6. Le Réalisme & le Fantastique",
-        videoUrl: "https://www.youtube.com/embed/4x7y8Q1wBsg",
+        videoUrl: "https://www.youtube.com/embed/nn-J56VqTcg",
         videoKeypoints: [
           "Le réalisme peint la société du XIXe siècle de façon objective, sans l'idéaliser.",
           "Le fantastique repose sur l'hésitation entre une explication rationnelle et une explication surnaturelle.",
@@ -300,7 +300,7 @@ const database = {
       {
         id: "math-ch1",
         title: "1. Relatifs & Fractions",
-        videoUrl: "https://www.youtube.com/embed/tM6q_Lw_4v0",
+        videoUrl: "https://www.youtube.com/embed/a0Qb812W75c",
         videoKeypoints: [
           "Pour multiplier deux fractions, on multiplie les numérateurs entre eux et les dénominateurs entre eux.",
           "La règle des signes s'applique : le produit de deux nombres de même signe est positif, de signes contraires est négatif.",
@@ -360,7 +360,7 @@ const database = {
       {
         id: "math-ch2",
         title: "2. Puissances & Racines",
-        videoUrl: "https://www.youtube.com/embed/N2-H3oYQ3S8",
+        videoUrl: "https://www.youtube.com/embed/IxCzv5FPJ3s",
         videoKeypoints: [
           "Une puissance de 10 à exposant positif s'écrit avec des 0 après le 1, et à exposant négatif avec des 0 avant le 1.",
           "La racine carrée d'un nombre positif x est le nombre positif dont le carré est égal à x.",
@@ -409,7 +409,7 @@ const database = {
       {
         id: "math-ch3",
         title: "3. Calcul Littéral & Équations",
-        videoUrl: "https://www.youtube.com/embed/1vRzszU8k3A",
+        videoUrl: "https://www.youtube.com/embed/uV_EmbYu9_E",
         videoKeypoints: [
           "Développer c'est transformer un produit en une somme, factoriser c'est l'inverse.",
           "La distributivité double applique (a + b)(c + d) = ac + ad + bc + bd.",
@@ -449,7 +449,7 @@ const database = {
       {
         id: "math-ch4",
         title: "4. Le Théorème de Pythagore",
-        videoUrl: "https://www.youtube.com/embed/2uV0G-j9E7k",
+        videoUrl: "https://www.youtube.com/embed/v_9_avLiQAY",
         videoKeypoints: [
           "Le théorème de Pythagore relie les longueurs des côtés d'un triangle rectangle : BC² = AB² + AC².",
           "L'hypoténuse est le côté opposé à l'angle droit et est le plus grand côté du triangle.",
@@ -489,7 +489,7 @@ const database = {
       {
         id: "math-ch5",
         title: "5. Pourcentages & Échelles",
-        videoUrl: "https://www.youtube.com/embed/f3W1w7vK4tM",
+        videoUrl: "https://www.youtube.com/embed/qSbYsztzMpU",
         videoKeypoints: [
           "Appliquer un pourcentage p% à une quantité revient à la multiplier par p/100.",
           "L'échelle d'une carte est le quotient de la distance sur le plan par la distance réelle (dans la même unité).",
@@ -525,7 +525,7 @@ const database = {
       {
         id: "math-ch6",
         title: "6. Statistiques & Probabilités",
-        videoUrl: "https://www.youtube.com/embed/J72lT2rVd0E",
+        videoUrl: "https://www.youtube.com/embed/XTlxQPG5ehc",
         videoKeypoints: [
           "La moyenne d'une série de valeurs est la somme des valeurs divisée par leur nombre total.",
           "Une probabilité est un nombre compris entre 0 (événement impossible) et 1 (événement certain).",
@@ -573,7 +573,7 @@ const database = {
       {
         id: "hg-ch1",
         title: "1. Commerce & Traites au XVIIIe",
-        videoUrl: "https://www.youtube.com/embed/r9K3-352yQ4",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "Le commerce maritime mondial se structure autour de l'Europe et de ses colonies d'outre-mer.",
           "Le commerce triangulaire déporte des millions d'esclaves africains pour travailler dans les plantations américaines.",
@@ -616,7 +616,7 @@ const database = {
       {
         id: "hg-ch2",
         title: "2. Révolution Française & Empire",
-        videoUrl: "https://www.youtube.com/embed/c-Z72vO294c",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "L'année 1789 marque la rupture définitive avec l'Ancien Régime et l'abolition des privilèges de classe.",
           "La Première République est le théâtre d'affrontements intenses et de la période de la Terreur républicaine.",
@@ -656,7 +656,7 @@ const database = {
       {
         id: "hg-ch3",
         title: "3. La Révolution Industrielle",
-        videoUrl: "https://www.youtube.com/embed/8vB83a3WpE4",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "La machine à vapeur (Watt, 1769) remplace la force humaine et animale par la force motrice du charbon.",
           "Les usines attirent des millions de paysans vers les villes, marquant le début de l'exode rural.",
@@ -693,7 +693,7 @@ const database = {
       {
         id: "hg-ch4",
         title: "4. Urbanisation & Métropoles",
-        videoUrl: "https://www.youtube.com/embed/uGv22rLSkf0",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "Depuis 2007, plus de la moitié de l'humanité réside dans les villes (urbanisation mondiale).",
           "La métropolisation concentre les richesses, pouvoirs politiques et fonctions tertiaires supérieures.",
@@ -733,7 +733,7 @@ const database = {
       {
         id: "hg-ch5",
         title: "5. Mobilités Transnationales",
-        videoUrl: "https://www.youtube.com/embed/9Bv_3wN9K8Q",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "Les mobilités humaines transnationales incluent les flux migratoires (économiques, politiques) et le tourisme.",
           "Les migrants internationaux représentent environ 3% de la population mondiale et transfèrent des ressources importantes vers leur pays d'origine.",
@@ -781,7 +781,7 @@ const database = {
       {
         id: "hg-ch6",
         title: "6. Mers, Océans & Mondialisation",
-        videoUrl: "https://www.youtube.com/embed/8eWzP4w9t5A",
+        videoUrl: "https://www.youtube.com/embed/xA_93z_Hr3k",
         videoKeypoints: [
           "Le transport maritime transporte plus de 85% du commerce mondial de marchandises.",
           "La conteneurisation a standardisé et accéléré le chargement des porte-conteneurs géants.",
@@ -824,7 +824,7 @@ const database = {
       {
         id: "sci-ch1",
         title: "1. Atomes, Molécules & Chimie",
-        videoUrl: "https://www.youtube.com/embed/2X6_2JjK_Wc",
+        videoUrl: "https://www.youtube.com/embed/0C-Gw-F7zkA",
         videoKeypoints: [
           "L'atome est neutre et se compose d'un noyau positif entouré d'un nuage d'électrons négatifs.",
           "Les molécules s'écrivent avec des formules chimiques représentant les atomes constitutifs (ex: H₂O).",
@@ -868,7 +868,7 @@ const database = {
       {
         id: "sci-ch2",
         title: "2. Électricité & Loi d'Ohm",
-        videoUrl: "https://www.youtube.com/embed/Pj15b6N-3zE",
+        videoUrl: "https://www.youtube.com/embed/kYJjCjJmO5o",
         videoKeypoints: [
           "La tension U (en Volts) et l'intensité I (en Ampères) mesurent le courant électrique.",
           "La loi d'Ohm s'écrit U = R x I, reliant la tension, la résistance et l'intensité.",
@@ -921,7 +921,7 @@ const database = {
       {
         id: "sci-ch3",
         title: "3. Vitesse & Mouvements",
-        videoUrl: "https://www.youtube.com/embed/R96F0zYm0jQ",
+        videoUrl: "https://www.youtube.com/embed/0C-Gw-F7zkA",
         videoKeypoints: [
           "Le mouvement se définit par une trajectoire et une variation de la vitesse au cours du temps.",
           "La force est modélisée par un vecteur exprimant une direction, un sens et une valeur en Newtons.",
@@ -970,7 +970,7 @@ const database = {
       {
         id: "sci-ch4",
         title: "4. Tectonique, Volcans & Séismes",
-        videoUrl: "https://www.youtube.com/embed/Rk_eNcsP2c8",
+        videoUrl: "https://www.youtube.com/embed/0C-Gw-F7zkA",
         videoKeypoints: [
           "La lithosphère terrestre est découpée en plaques rigides flottant sur l'asthénosphère ductile.",
           "Les séismes se déclenchent à partir d'un foyer souterrain, propageant des ondes destructrices à l'épicentre.",
@@ -1012,7 +1012,7 @@ const database = {
       {
         id: "sci-ch5",
         title: "5. Système Nerveux & Puberté",
-        videoUrl: "https://www.youtube.com/embed/Q4Z1jZ-jG0I",
+        videoUrl: "https://www.youtube.com/embed/qWr8yA-ZhBI",
         videoKeypoints: [
           "La puberté est déclenchée par des hormones cérébrales stimulant les testicules ou les ovaires.",
           "Les hormones sexuelles (testostérone, œstrogènes) circulent par le sang pour agir sur les organes cibles.",
@@ -1055,7 +1055,7 @@ const database = {
       {
         id: "sci-ch6",
         title: "6. Réseaux & Programmation Scratch",
-        videoUrl: "https://www.youtube.com/embed/f9N2QpD-wK8",
+        videoUrl: "https://www.youtube.com/embed/0C-Gw-F7zkA",
         videoKeypoints: [
           "Un réseau informatique lie des machines identifiées par des adresses IP uniques.",
           "Le routeur a pour rôle d'acheminer les paquets de données d'un sous-réseau à un autre.",
