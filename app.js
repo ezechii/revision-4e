@@ -17,7 +17,11 @@ let state = {
     quizScores: {},       // Meilleur score par ID de chapitre (ex: {"fr-ch1": 5})
     quizHistory: [],      // Historique des quiz faits
     unlockedBadges: [],   // Liste des IDs de badges débloqués (ex: ["major-maths"])
-    activityDays: []      // Dates actives au format YYYY-MM-DD
+    activityDays: [],     // Dates actives au format YYYY-MM-DD
+    weeklyXp: 0,          // XP gagnés cette semaine
+    weeklyStart: "",      // Début de la semaine en cours (lundi précédent)
+    weeklyHistory: [],    // Historique des quotas parents
+    completedActivities: [] // Liste des vidéos visionnées ou autres activités validées
 };
 
 // Sauvegarde l'état actuel dans le localStorage
@@ -32,6 +36,10 @@ function loadState() {
         try {
             const parsed = JSON.parse(saved);
             state = { ...state, ...parsed };
+            if (!state.weeklyHistory) state.weeklyHistory = [];
+            if (state.weeklyXp === undefined) state.weeklyXp = 0;
+            if (!state.weeklyStart) state.weeklyStart = "";
+            if (!state.completedActivities) state.completedActivities = [];
         } catch (e) {
             console.error("Erreur lors de la lecture des données de progression sauvées :", e);
         }
@@ -56,6 +64,54 @@ function getYesterdayDateString() {
     d.setDate(d.getDate() - 1);
     return getLocalDateString(d);
 }
+
+// Calcule la date du lundi de la semaine en cours à 00:00:00
+function getStartOfWeek() {
+    const d = new Date();
+    const day = d.getDay();
+    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(d.setDate(diff));
+    monday.setHours(0, 0, 0, 0);
+    return monday;
+}
+
+// Vérifie si la semaine a changé et effectue la réinitialisation si nécessaire
+function checkWeeklyReset() {
+    const mondayStr = getLocalDateString(getStartOfWeek());
+    
+    if (!state.weeklyStart) {
+        state.weeklyStart = mondayStr;
+        state.weeklyXp = 0;
+        state.weeklyHistory = state.weeklyHistory || [];
+        saveState();
+    } else if (state.weeklyStart !== mondayStr) {
+        // Archivage du résultat précédent dans weeklyHistory
+        const prevWeeklyXp = state.weeklyXp || 0;
+        const reached = prevWeeklyXp >= 150 ? "Atteint" : "Échoué";
+        
+        // Obtenir le format DD/MM pour l'ancienne date de début de semaine
+        let datePart = "";
+        try {
+            const prevStart = new Date(state.weeklyStart);
+            const d = String(prevStart.getDate()).padStart(2, '0');
+            const m = String(prevStart.getMonth() + 1).padStart(2, '0');
+            datePart = `${d}/${m}`;
+        } catch(e) {
+            datePart = state.weeklyStart;
+        }
+        
+        const archiveEntry = `Semaine du ${datePart} : ${prevWeeklyXp}/150 XP [${reached}]`;
+        
+        state.weeklyHistory = state.weeklyHistory || [];
+        state.weeklyHistory.push(archiveEntry);
+        
+        // Réinitialisation du quota
+        state.weeklyXp = 0;
+        state.weeklyStart = mondayStr;
+        saveState();
+    }
+}
+
 
 // Appelé à chaque fois qu'une action/activité est validée
 function markActivityDone() {
@@ -151,6 +207,16 @@ const badgesData = [
             <path d="M32 8 C32 8 46 22 46 36 C46 46 38 54 32 54 C26 54 18 46 18 36 C18 22 32 8 32 8 Z" fill="#EF4444" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
             <path d="M32 20 C32 20 40 30 40 38 C40 44 36 48 32 48 C28 48 24 44 24 38 C24 30 32 20 32 20 Z" fill="#F59E0B" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
         </svg>`
+    },
+    {
+        id: "gardien-quota",
+        name: "Gardien du Quota",
+        description: "Atteignez le quota hebdomadaire de 150 XP de la semaine.",
+        iconSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48">
+            <rect x="4" y="4" width="56" height="56" rx="8" fill="#FEE2E2" stroke="#1A1A1A" stroke-width="3"/>
+            <path d="M32 12 L48 20 V36 C48 46 32 52 32 52 C32 52 16 46 16 36 V20 Z" fill="#EF4444" stroke="#1A1A1A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 20 L38 32 H26 Z" fill="#FFFDF6" stroke="#1A1A1A" stroke-width="2"/>
+        </svg>`
     }
 ];
 
@@ -196,6 +262,13 @@ function checkAndUnlockBadges() {
             newlyUnlocked.push('habitude-acier');
         }
     }
+
+    // 6. Gardien du Quota (quota hebdo de 150 XP)
+    if (!state.unlockedBadges.includes('gardien-quota')) {
+        if (state.weeklyXp >= 150) {
+            newlyUnlocked.push('gardien-quota');
+        }
+    }
     
     if (newlyUnlocked.length > 0) {
         state.unlockedBadges.push(...newlyUnlocked);
@@ -210,6 +283,7 @@ function checkAndUnlockBadges() {
 // ==========================================
 
 function addXp(amount) {
+    // 1. Ajouter aux XP globaux
     const oldLevel = Math.floor(state.xp / 100) + 1;
     state.xp += amount;
     const newLevel = Math.floor(state.xp / 100) + 1;
@@ -221,7 +295,40 @@ function addXp(amount) {
             alert(`🎉 Super ! Niveau supérieur débloqué ! Vous êtes maintenant Niveau ${newLevel} ! 🚀`);
         }, 300);
     }
+    
+    // 2. Ajouter aux XP hebdomadaires
+    const oldWeeklyXp = state.weeklyXp || 0;
+    state.weeklyXp = (state.weeklyXp || 0) + amount;
+    
     saveState();
+    
+    // 3. Vérifier le déblocage du coffre hebdo (150 XP franchis pour la première fois)
+    if (oldWeeklyXp < 150 && state.weeklyXp >= 150) {
+        // Ajouter le bonus de 50 XP sans affecter weeklyXp
+        const lvlBeforeBonus = Math.floor(state.xp / 100) + 1;
+        state.xp += 50;
+        const lvlAfterBonus = Math.floor(state.xp / 100) + 1;
+        if (lvlAfterBonus > lvlBeforeBonus) {
+            state.level = lvlAfterBonus;
+            setTimeout(() => {
+                alert(`🎉 Super ! Niveau supérieur débloqué ! Vous êtes maintenant Niveau ${lvlAfterBonus} ! 🚀`);
+            }, 600);
+        }
+        
+        let msg = `🏆 Défi Hebdomadaire réussi ! Vous avez atteint les 150 XP de la semaine !\n🎁 Coffre ouvert : +50 XP Bonus obtenu !`;
+        
+        if (!state.unlockedBadges.includes('gardien-quota')) {
+            state.unlockedBadges.push('gardien-quota');
+            msg = `🏆 Défi Hebdomadaire réussi ! Vous avez atteint les 150 XP de la semaine !\n🎁 Coffre ouvert : +50 XP Bonus & Badge "🛡️ Gardien du Quota" débloqué !`;
+        }
+        
+        setTimeout(() => {
+            alert(msg);
+        }, 400);
+        
+        saveState();
+    }
+    
     updateDashboardStats();
 }
 
@@ -251,8 +358,14 @@ document.getElementById('btn-back-subject').addEventListener('click', () => {
     const flashcardsDoneVisible = !document.getElementById('flashcards-completion-box').classList.contains('hidden');
     const quizDoneVisible = !document.getElementById('quiz-completion-box').classList.contains('hidden');
     const isMemo = !document.getElementById('activity-subview-memo').classList.contains('hidden');
+    const isVideo = !document.getElementById('module-video').classList.contains('hidden') && 
+                    !document.getElementById('module-video').querySelector('.video-activity-container').classList.contains('hidden');
     
-    if (isMemo || (!flashcardsDoneVisible && !quizDoneVisible)) {
+    // Renvoyer l'URL à vide pour couper le son de la vidéo YouTube si l'utilisateur quitte l'activité
+    const iframe = document.getElementById('video-iframe');
+    if (iframe) iframe.src = "";
+    
+    if (isMemo || isVideo || (!flashcardsDoneVisible && !quizDoneVisible)) {
         if (confirm("Voulez-vous vraiment quitter cette activité ? Votre progression en cours ne sera pas sauvegardée.")) {
             renderSubjectMenu(currentSubject);
             switchView('view-subject');
@@ -272,6 +385,31 @@ let parentChallengeAnswer = 0;
 let currentSubject = "";
 let currentChapterId = "";
 
+// Met à jour la carte de Défi Hebdomadaire (quota de 150 XP)
+function updateWeeklyChallenge() {
+    const progressFill = document.getElementById('weekly-progress-fill');
+    const xpText = document.getElementById('weekly-xp-text');
+    const chest = document.getElementById('weekly-chest');
+    const rewardDesc = document.getElementById('weekly-reward-desc');
+    
+    if (progressFill && xpText && chest && rewardDesc) {
+        const weeklyXp = state.weeklyXp || 0;
+        const pct = Math.min(100, Math.round((weeklyXp / 150) * 100));
+        progressFill.style.width = `${pct}%`;
+        xpText.textContent = `${weeklyXp} / 150 XP`;
+        
+        if (weeklyXp >= 150) {
+            chest.className = 'chest-icon open';
+            chest.textContent = '🔓';
+            rewardDesc.textContent = 'Coffre ouvert ! (+50 XP bonus octroyé)';
+        } else {
+            chest.className = 'chest-icon closed';
+            chest.textContent = '🔒';
+            rewardDesc.textContent = 'Coffre hebdomadaire (+50 XP bonus)';
+        }
+    }
+}
+
 // Met à jour les statistiques de l'en-tête, les barres des matières et les badges
 function updateDashboardStats() {
     // 1. Stats de profil dans l'en-tête
@@ -280,41 +418,46 @@ function updateDashboardStats() {
     document.getElementById('level-badge-value').textContent = `Niveau ${state.level}`;
     document.getElementById('xp-progress').style.width = `${state.xp % 100}%`;
     
-    // 2. Barres de progression par matière
+    // 2. Rendu de la carte de Défi Hebdomadaire
+    updateWeeklyChallenge();
+    
+    // 3. Barres de progression par matière
     for (const key in database) {
         const subject = database[key];
         const chapters = subject.chapters;
         
-        let completedActivities = 0;
-        const totalActivities = chapters.length * 3; // 3 activités par chapitre
+        let completedActivitiesCount = 0;
+        const totalActivities = chapters.length * 4; // 4 activités par chapitre (Vidéo, Mémo, Flashcards, Quiz)
         let completedChapters = 0;
         
         chapters.forEach(ch => {
+            const isVideo = state.completedActivities && state.completedActivities.includes(`${ch.id}-video`);
             const isMemo = state.mementosRead.includes(ch.id);
             const isFlash = state.flashcardsDone.includes(ch.id);
             const isQuiz = state.quizScores.hasOwnProperty(ch.id);
             
-            if (isMemo) completedActivities++;
-            if (isFlash) completedActivities++;
-            if (isQuiz) completedActivities++;
+            if (isVideo) completedActivitiesCount++;
+            if (isMemo) completedActivitiesCount++;
+            if (isFlash) completedActivitiesCount++;
+            if (isQuiz) completedActivitiesCount++;
             
-            if (isMemo && isFlash && isQuiz) {
+            if (isVideo && isMemo && isFlash && isQuiz) {
                 completedChapters++;
             }
         });
         
-        const pct = Math.round((completedActivities / totalActivities) * 100);
+        const pct = totalActivities > 0 ? Math.round((completedActivitiesCount / totalActivities) * 100) : 0;
         
         const pctEl = document.getElementById(`progress-pct-${key}`);
         const textEl = document.getElementById(`progress-text-${key}`);
         const barEl = document.getElementById(`progress-bar-${key}`);
         
         if (pctEl) pctEl.textContent = `${pct}%`;
-        if (textEl) textEl.textContent = `${completedChapters}/4 chapitres`;
+        if (textEl) textEl.textContent = `${completedChapters}/${chapters.length} chapitres`;
         if (barEl) barEl.style.width = `${pct}%`;
     }
     
-    // 3. Rendu des Badges débloqués
+    // 4. Rendu des Badges débloqués
     renderBadges();
 }
 
@@ -402,6 +545,29 @@ document.getElementById('input-security-answer').addEventListener('keydown', (e)
     }
 });
 
+// Remplir l'historique hebdomadaire des quotas
+function renderWeeklyHistory() {
+    const list = document.getElementById('parent-weekly-history-list');
+    if (!list) return;
+    list.innerHTML = '';
+    
+    const history = state.weeklyHistory || [];
+    if (history.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'empty-history-item';
+        li.textContent = "Aucune archive hebdomadaire pour le moment.";
+        list.appendChild(li);
+        return;
+    }
+    
+    history.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'weekly-history-item';
+        li.textContent = item;
+        list.appendChild(li);
+    });
+}
+
 // Rendu des stats parents
 function renderParentStats() {
     // 1. Calcul du pourcentage global d'Objectif Vacances
@@ -426,6 +592,9 @@ function renderParentStats() {
     
     // 3. Tableau d'historique des quiz
     renderQuizHistory();
+    
+    // 4. Remplir l'historique hebdomadaire des quotas
+    renderWeeklyHistory();
 }
 
 // Génère la grille de régularité d'assiduité (les 28 derniers jours)
@@ -496,7 +665,11 @@ document.getElementById('btn-reset-data').addEventListener('click', () => {
             quizScores: {},
             quizHistory: [],
             unlockedBadges: [],
-            activityDays: []
+            activityDays: [],
+            weeklyXp: 0,
+            weeklyStart: getLocalDateString(getStartOfWeek()),
+            weeklyHistory: [],
+            completedActivities: []
         };
         saveState();
         isParentUnlocked = false;
@@ -530,17 +703,19 @@ function renderSubjectMenu(subjectKey) {
     
     // Calcul de la progression dans la matière
     const chapters = subjectData.chapters;
-    let completedActivities = 0;
-    const totalActivities = chapters.length * 3;
+    let completedActivitiesCount = 0;
+    const totalActivities = chapters.length * 4; // 4 activités par chapitre
     
     chapters.forEach(ch => {
-        if (state.mementosRead.includes(ch.id)) completedActivities++;
-        if (state.flashcardsDone.includes(ch.id)) completedActivities++;
-        if (state.quizScores.hasOwnProperty(ch.id)) completedActivities++;
+        const isVideo = state.completedActivities && state.completedActivities.includes(`${ch.id}-video`);
+        if (isVideo) completedActivitiesCount++;
+        if (state.mementosRead.includes(ch.id)) completedActivitiesCount++;
+        if (state.flashcardsDone.includes(ch.id)) completedActivitiesCount++;
+        if (state.quizScores.hasOwnProperty(ch.id)) completedActivitiesCount++;
     });
     
-    const pct = Math.round((completedActivities / totalActivities) * 100);
-    document.getElementById('subject-progress-summary-text').textContent = `Progression : ${pct}% (${completedActivities}/${totalActivities} activités faites)`;
+    const pct = totalActivities > 0 ? Math.round((completedActivitiesCount / totalActivities) * 100) : 0;
+    document.getElementById('subject-progress-summary-text').textContent = `Progression : ${pct}% (${completedActivitiesCount}/${totalActivities} activités faites)`;
     
     // Rendu de la liste verticale des chapitres
     const listContainer = document.getElementById('chapters-list-container');
@@ -550,6 +725,7 @@ function renderSubjectMenu(subjectKey) {
         const card = document.createElement('article');
         card.className = 'chapter-card';
         
+        const isVideoDone = state.completedActivities && state.completedActivities.includes(`${ch.id}-video`);
         const isMemoDone = state.mementosRead.includes(ch.id);
         const isFlashDone = state.flashcardsDone.includes(ch.id);
         const isQuizDone = state.quizScores.hasOwnProperty(ch.id);
@@ -561,8 +737,11 @@ function renderSubjectMenu(subjectKey) {
                 <p>Progressez pas à pas sur ce thème en validant chaque type d'activité.</p>
             </div>
             <div class="chapter-actions">
+                <button class="btn-act btn-video ${isVideoDone ? 'completed' : ''}" data-chapter-id="${ch.id}" data-activity="video">
+                    🎥 Vidéo ${isVideoDone ? '✅' : ''}
+                </button>
                 <button class="btn-act btn-memo ${isMemoDone ? 'completed' : ''}" data-chapter-id="${ch.id}" data-activity="memo">
-                    📖 Mémo ${isMemoDone ? '✅' : ''}
+                    📖 Fiche ${isMemoDone ? '✅' : ''}
                 </button>
                 <button class="btn-act btn-flashcards ${isFlashDone ? 'completed' : ''}" data-chapter-id="${ch.id}" data-activity="flashcards">
                     ⚡ Cartes ${isFlashDone ? '✅' : ''}
@@ -600,7 +779,8 @@ function startActivity(subjectKey, chapterId, activityType) {
     tagEl.classList.add(`card-${subjectKey}`);
     
     let activityLabel = "";
-    if (activityType === 'memo') activityLabel = "Fiche Mémo";
+    if (activityType === 'video') activityLabel = "Vidéo Cours";
+    else if (activityType === 'memo') activityLabel = "Fiche Mémo";
     else if (activityType === 'flashcards') activityLabel = "Flashcards";
     else if (activityType === 'quiz') activityLabel = "Défi Quiz";
     
@@ -610,9 +790,12 @@ function startActivity(subjectKey, chapterId, activityType) {
     document.getElementById('activity-subview-memo').classList.add('hidden');
     document.getElementById('activity-subview-flashcards').classList.add('hidden');
     document.getElementById('activity-subview-quiz').classList.add('hidden');
+    document.getElementById('module-video').classList.add('hidden');
     
     // Lancer la sous-vue correspondante
-    if (activityType === 'memo') {
+    if (activityType === 'video') {
+        initVideoActivity(chapter);
+    } else if (activityType === 'memo') {
         const box = document.getElementById('memo-content-box');
         box.innerHTML = chapter.memo;
         document.getElementById('btn-complete-memo').textContent = `📖 J'ai lu et compris la fiche ! (+10 XP)`;
@@ -628,6 +811,88 @@ function startActivity(subjectKey, chapterId, activityType) {
     }
     
     switchView('view-activity');
+}
+
+// Initialise le module vidéo
+function initVideoActivity(chapter) {
+    const moduleVideo = document.getElementById('module-video');
+    const container = moduleVideo.querySelector('.video-activity-container');
+    const completeBtn = document.getElementById('btn-complete-video');
+    
+    // Rétablir la visibilité initiale du cours vidéo
+    container.classList.remove('hidden');
+    completeBtn.classList.remove('hidden');
+    
+    // Supprimer l'écran de complétion précédent s'il existe
+    const oldCompletion = moduleVideo.querySelector('.video-completion-box-custom');
+    if (oldCompletion) {
+        oldCompletion.remove();
+    }
+    
+    // Charger la vidéo de manière sécurisée (vérifier qu'il s'agit bien d'un lien embed youtube)
+    const iframe = document.getElementById('video-iframe');
+    if (chapter.videoUrl && chapter.videoUrl.startsWith('https://www.youtube.com/embed/')) {
+        iframe.src = chapter.videoUrl;
+    } else {
+        iframe.src = "";
+        console.error("URL de vidéo invalide ou non sécurisée.");
+    }
+    
+    // Remplir les points clés
+    const list = document.getElementById('video-keypoints-list');
+    list.innerHTML = '';
+    if (chapter.videoKeypoints && Array.isArray(chapter.videoKeypoints)) {
+        chapter.videoKeypoints.forEach(kp => {
+            const li = document.createElement('li');
+            li.textContent = kp;
+            list.appendChild(li);
+        });
+    }
+    
+    // Gérer le clic de complétion
+    completeBtn.onclick = () => {
+        const videoId = `${chapter.id}-video`;
+        const alreadyCompleted = state.completedActivities && state.completedActivities.includes(videoId);
+        
+        if (!alreadyCompleted) {
+            if (!state.completedActivities) {
+                state.completedActivities = [];
+            }
+            state.completedActivities.push(videoId);
+            addXp(5);
+        }
+        markActivityDone();
+        
+        // Arrêter la vidéo en vidant l'iframe
+        iframe.src = "";
+        
+        // Cacher les éléments de travail
+        container.classList.add('hidden');
+        completeBtn.classList.add('hidden');
+        
+        // Créer et afficher l'écran de bilan de la vidéo
+        const completionBox = document.createElement('div');
+        completionBox.className = 'activity-completion-card neo-card video-completion-box-custom';
+        completionBox.innerHTML = `
+            <div class="completion-icon">🎥</div>
+            <h3>Vidéo de Cours Visionnée !</h3>
+            <p>Superbe ! Vous avez visionné le cours vidéo avec succès et assimilé ses points fondamentaux.</p>
+            <p class="xp-reward">+5 XP</p>
+            <button class="btn-action-primary" id="btn-finish-video">Retour au chapitre</button>
+        `;
+        moduleVideo.appendChild(completionBox);
+        
+        // Confettis
+        triggerConfetti();
+        
+        // Clic pour fermer
+        document.getElementById('btn-finish-video').addEventListener('click', () => {
+            renderSubjectMenu(currentSubject);
+            switchView('view-subject');
+        });
+    };
+    
+    moduleVideo.classList.remove('hidden');
 }
 
 // ==========================================
@@ -1052,6 +1317,9 @@ function triggerConfetti() {
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Charger l'état
     loadState();
+    
+    // 1b. Gérer le reset hebdomadaire si la semaine a changé
+    checkWeeklyReset();
     
     // 2. Calculer/Valider la flamme (streak)
     const todayStr = getLocalDateString();
