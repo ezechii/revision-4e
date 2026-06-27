@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Passeport 3ème : Plateforme interactive de révision estivale pour réussir son passage en classe de 3ème. Français, Mathématiques, Histoire-Géographie, Sciences & Technologie.">
+    <title>Passeport 3ème - Révisions Estivales de la 4ème</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Icones SVG ou CSS standard -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!--          HEADER GÉNÉRAL / PROFILE          -->
+    <!-- ========================================== -->
+    <header class="main-header">
+        <div class="logo-container">
+            <h1 class="app-logo" id="logo-title">Passeport 3e</h1>
+            <span class="logo-subtitle">Révisions de 4e</span>
+        </div>
+        <div class="student-profile" id="student-profile-badge">
+            <div class="profile-stat streak-stat" title="Jours consécutifs de travail">
+                <span class="icon-flame">🔥</span>
+                <span id="streak-counter" class="stat-value">0</span>
+            </div>
+            <div class="profile-stat xp-stat" title="Points d'expérience accumulés">
+                <span class="icon-xp">⚡</span>
+                <span id="xp-counter" class="stat-value">0 XP</span>
+            </div>
+            <div class="profile-level-container">
+                <div class="level-badge" id="level-badge-value">Niveau 1</div>
+                <div class="xp-progress-bar-container">
+                    <div class="xp-progress-bar" id="xp-progress" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-wrapper">
+
+        <!-- ========================================== -->
+        <!--        VUE A : DASHBOARD PRINCIPAL         -->
+        <!-- ========================================== -->
+        <section id="view-dashboard" class="app-view">
+            
+            <!-- SECTION PARENTS (REPLIABLE) -->
+            <article class="parent-zone" id="parent-zone-widget">
+                <button class="parent-zone-toggle" id="btn-parent-toggle" aria-expanded="false" aria-controls="parent-zone-content">
+                    <span class="toggle-icon">🔒</span>
+                    <span class="toggle-title">Espace Parents - Suivi d'Activité</span>
+                    <span class="toggle-arrow">▼</span>
+                </button>
+                
+                <div class="parent-zone-content hidden" id="parent-zone-content">
+                    <!-- Défi de Sécurité Parent -->
+                    <div class="security-challenge" id="parent-security-box">
+                        <p class="challenge-instruction">Pour accéder au suivi des parents, résolvez ce calcul rapide :</p>
+                        <div class="challenge-math">
+                            <span id="math-num1">6</span> &times; <span id="math-num2">7</span> = 
+                            <input type="number" id="input-security-answer" placeholder="?" required>
+                            <button class="btn-check-security" id="btn-submit-security">Déverrouiller</button>
+                        </div>
+                        <p class="security-error hidden" id="parent-security-error">Calcul incorrect, veuillez réessayer.</p>
+                    </div>
+
+                    <!-- Tableau de bord parent réel (Caché par défaut jusqu'au succès du défi) -->
+                    <div class="parent-stats hidden" id="parent-stats-dashboard">
+                        <div class="parent-grid">
+                            
+                            <!-- Assiduité Hebdomadaire (Heatmap GitHub) -->
+                            <div class="parent-card heatmap-card">
+                                <h3>Assiduité et Régularité</h3>
+                                <p class="card-desc">Jours actifs au cours des dernières semaines (vert = actif)</p>
+                                <div class="heatmap-grid" id="parent-heatmap">
+                                    <!-- Généré dynamiquement en JS -->
+                                </div>
+                            </div>
+                            
+                            <!-- Objectif Vacances Jauge -->
+                            <div class="parent-card target-card">
+                                <h3>Objectif Vacances</h3>
+                                <p class="card-desc">Progression globale basée sur les quiz réussis (&ge; 80%)</p>
+                                <div class="progress-dial-wrapper">
+                                    <div class="progress-dial">
+                                        <span id="parent-overall-percentage" class="percentage-value">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historique des Quiz -->
+                        <div class="parent-card history-card">
+                            <h3>Historique des Exercices</h3>
+                            <div class="table-container">
+                                <table class="history-table" id="parent-history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Matière</th>
+                                            <th>Chapitre</th>
+                                            <th>Activité</th>
+                                            <th>Score / Statut</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="parent-history-tbody">
+                                        <!-- Injecté par JS -->
+                                        <tr class="empty-row">
+                                            <td colspan="5">Aucune activité enregistrée pour le moment.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="parent-card danger-card">
+                            <h3>Zone de Contrôle</h3>
+                            <p class="card-desc">Effacer toutes les données et recommencer le programme estival à zéro.</p>
+                            <button class="btn-danger" id="btn-reset-data">Réinitialiser toute la progression</button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- GRILLE DES MATIÈRES -->
+            <section class="subjects-section">
+                <h2 class="section-title">Choisissez une matière à réviser</h2>
+                <div class="subjects-grid" id="subjects-container">
+                    
+                    <!-- Carte Français -->
+                    <article class="subject-card card-français" data-subject="français">
+                        <div class="subject-badge">Français</div>
+                        <div class="subject-icon">📖</div>
+                        <h3 class="subject-title">Français</h3>
+                        <p class="subject-desc">Grammaire, conjugaison, accords et genres littéraires.</p>
+                        <div class="subject-progress-info">
+                            <span class="progress-text" id="progress-text-français">0/4 chapitres</span>
+                            <span class="progress-pct" id="progress-pct-français">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar bar-français" id="progress-bar-français" style="width: 0%;"></div>
+                        </div>
+                        <button class="btn-enter-subject btn-sub-français" data-subject="français" id="btn-enter-français">Accéder</button>
+                    </article>
+
+                    <!-- Carte Mathématiques -->
+                    <article class="subject-card card-mathématiques" data-subject="mathématiques">
+                        <div class="subject-badge">Mathématiques</div>
+                        <div class="subject-icon">📐</div>
+                        <h3 class="subject-title">Mathématiques</h3>
+                        <p class="subject-desc">Nombres relatifs, fractions, Pythagore et équations.</p>
+                        <div class="subject-progress-info">
+                            <span class="progress-text" id="progress-text-mathématiques">0/4 chapitres</span>
+                            <span class="progress-pct" id="progress-pct-mathématiques">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar bar-mathématiques" id="progress-bar-mathématiques" style="width: 0%;"></div>
+                        </div>
+                        <button class="btn-enter-subject btn-sub-mathématiques" data-subject="mathématiques" id="btn-enter-mathématiques">Accéder</button>
+                    </article>
+
+                    <!-- Carte Histoire-Géo -->
+                    <article class="subject-card card-histoire-géographie" data-subject="histoire-géographie">
+                        <div class="subject-badge">Hist-Géo</div>
+                        <div class="subject-icon">🌍</div>
+                        <h3 class="subject-title">Histoire-Géographie</h3>
+                        <p class="subject-desc">Révolution française, mondialisation et routes maritimes.</p>
+                        <div class="subject-progress-info">
+                            <span class="progress-text" id="progress-text-histoire-géographie">0/4 chapitres</span>
+                            <span class="progress-pct" id="progress-pct-histoire-géographie">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar bar-histoire-géographie" id="progress-bar-histoire-géographie" style="width: 0%;"></div>
+                        </div>
+                        <button class="btn-enter-subject btn-sub-histoire-géographie" data-subject="histoire-géographie" id="btn-enter-histoire-géographie">Accéder</button>
+                    </article>
+
+                    <!-- Carte Sciences & Tech -->
+                    <article class="subject-card card-sciences-technologie" data-subject="sciences-technologie">
+                        <div class="subject-badge">Sciences</div>
+                        <div class="subject-icon">🧬</div>
+                        <h3 class="subject-title">Sciences & Techno</h3>
+                        <p class="subject-desc">Atomes, gravitation, géologie et algorithmes.</p>
+                        <div class="subject-progress-info">
+                            <span class="progress-text" id="progress-text-sciences-technologie">0/4 chapitres</span>
+                            <span class="progress-pct" id="progress-pct-sciences-technologie">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar bar-sciences-technologie" id="progress-bar-sciences-technologie" style="width: 0%;"></div>
+                        </div>
+                        <button class="btn-enter-subject btn-sub-sciences-technologie" data-subject="sciences-technologie" id="btn-enter-sciences-technologie">Accéder</button>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- SECTION BADGES DÉBLOQUÉS -->
+            <section class="badges-section">
+                <h2 class="section-title">Mes Trophées & Badges</h2>
+                <div class="badges-grid" id="badges-container-list">
+                    <!-- Injecté par JS : Cartes de badges débloqués en SVG/Néo-brutaliste -->
+                    <div class="badge-placeholder">Aucun badge débloqué pour l'instant. Réussissez un quiz parfait pour débloquer votre premier trophée !</div>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!--          VUE B : MENU DE MATIÈRE           -->
+        <!-- ========================================== -->
+        <section id="view-subject" class="app-view hidden">
+            <div class="subject-header-container" id="subject-header-bg">
+                <button class="btn-back" id="btn-back-dashboard" aria-label="Retour au tableau de bord">← Tableau de Bord</button>
+                <div class="subject-header-title-box">
+                    <h2 class="giant-subject-title" id="subject-title-display">Matière</h2>
+                    <p class="subject-progress-summary" id="subject-progress-summary-text">Progression : 0%</p>
+                </div>
+            </div>
+
+            <section class="learning-path">
+                <h3 class="path-title">Chemin d'Apprentissage (4 chapitres clés)</h3>
+                <div class="chapters-vertical-list" id="chapters-list-container">
+                    <!-- Injecté par JS : Liste verticale des cartes chapitres -->
+                </div>
+            </section>
+        </section>
+
+        <!-- ========================================== -->
+        <!--          VUE C : ZONE D'ACTIVITÉ           -->
+        <!-- ========================================== -->
+        <section id="view-activity" class="app-view hidden">
+            
+            <!-- En-tête de la zone d'activité -->
+            <div class="activity-top-bar">
+                <button class="btn-back" id="btn-back-subject" aria-label="Retour au menu de la matière">← Quitter l'activité</button>
+                <div class="activity-meta">
+                    <span class="activity-subject-tag" id="activity-subject-tag">Matière</span>
+                    <h2 class="activity-title-text" id="activity-title-text">Activité</h2>
+                </div>
+            </div>
+
+            <!-- SUB-VIEW 1 : FICHE MÉMO -->
+            <article id="activity-subview-memo" class="activity-subview hidden">
+                <div class="memo-container neo-card">
+                    <div class="memo-content-area" id="memo-content-box">
+                        <!-- Le contenu de la fiche mémo est injecté par JS -->
+                    </div>
+                </div>
+                <div class="activity-actions">
+                    <button class="btn-action-primary" id="btn-complete-memo">📖 J'ai lu et compris la fiche ! (+50 XP)</button>
+                </div>
+            </article>
+
+            <!-- SUB-VIEW 2 : FLASHCARDS -->
+            <article id="activity-subview-flashcards" class="activity-subview hidden">
+                <div class="flashcards-layout">
+                    <div class="card-counter" id="flashcard-counter">Carte 1 / 5</div>
+                    
+                    <!-- Conteneur 3D Flip -->
+                    <div class="flashcard-container">
+                        <div class="flashcard" id="flashcard-element" aria-live="polite">
+                            <!-- Face Recto (Question) -->
+                            <div class="flashcard-front">
+                                <span class="card-face-tag">QUESTION</span>
+                                <div class="card-text" id="flashcard-front-text">Chargement de la question...</div>
+                                <span class="card-hint-tap">💡 Cliquez sur la carte pour la retourner</span>
+                            </div>
+                            <!-- Face Verso (Réponse) -->
+                            <div class="flashcard-back">
+                                <span class="card-face-tag">RÉPONSE</span>
+                                <div class="card-text" id="flashcard-back-text">Chargement de la réponse...</div>
+                                <span class="card-hint-tap">Cliquez pour revenir au recto</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions d'évaluation de la Flashcard -->
+                    <div class="flashcard-evaluation-actions hidden" id="flashcard-actions-box">
+                        <button class="btn-eval btn-eval-fail" id="btn-eval-fail">
+                            <span class="eval-icon">❌</span> À revoir
+                        </button>
+                        <button class="btn-eval btn-eval-success" id="btn-eval-success">
+                            <span class="eval-icon">✅</span> Acquis !
+                        </button>
+                    </div>
+
+                    <!-- Écran de fin de Flashcards -->
+                    <div class="activity-completion-card neo-card hidden" id="flashcards-completion-box">
+                        <div class="completion-icon">⚡</div>
+                        <h3>Session Flashcards Terminée !</h3>
+                        <p>Félicitations, vous avez passé en revue toutes les cartes de ce chapitre.</p>
+                        <p class="xp-reward">+30 XP</p>
+                        <button class="btn-action-primary" id="btn-finish-flashcards">Retour au chapitre</button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- SUB-VIEW 3 : DEFI QUIZ -->
+            <article id="activity-subview-quiz" class="activity-subview hidden">
+                <div class="quiz-layout">
+                    <!-- Entête du Quiz -->
+                    <div class="quiz-progress-section">
+                        <div class="quiz-progress-text" id="quiz-question-counter">Question 1 / 5</div>
+                        <div class="quiz-progress-bar-container">
+                            <div class="quiz-progress-bar" id="quiz-progress" style="width: 20%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="quiz-question-card neo-card">
+                        <h3 class="quiz-question-text" id="quiz-question-text">Chargement de la question...</h3>
+                    </div>
+
+                    <!-- Options de Réponses -->
+                    <div class="quiz-options-grid" id="quiz-options-container">
+                        <!-- Injecté par JS (4 boutons) -->
+                    </div>
+
+                    <!-- Bloc de Feedback Explication -->
+                    <div class="quiz-feedback-box neo-card hidden" id="quiz-feedback-box">
+                        <h4 class="feedback-status" id="quiz-feedback-status">Correct !</h4>
+                        <p class="feedback-explanation" id="quiz-feedback-explanation">Explication de la réponse.</p>
+                    </div>
+
+                    <!-- Bouton Suivant -->
+                    <div class="quiz-action-bar">
+                        <button class="btn-action-primary hidden" id="btn-quiz-next">Continuer →</button>
+                    </div>
+
+                    <!-- Écran de Bilan Final du Quiz -->
+                    <div class="activity-completion-card neo-card hidden" id="quiz-completion-box">
+                        <div class="completion-icon" id="quiz-badge-icon">🏆</div>
+                        <h3 id="quiz-completion-title">Défi Quiz Complété !</h3>
+                        
+                        <div class="score-display">
+                            <span class="score-label">Votre score :</span>
+                            <span class="score-number" id="quiz-final-score">5 / 5</span>
+                        </div>
+
+                        <div class="quiz-rewards-box">
+                            <p class="reward-item" id="quiz-xp-reward">+0 XP gagné</p>
+                            <p class="reward-item hidden" id="quiz-badge-reward">🏅 Nouveau badge débloqué !</p>
+                        </div>
+
+                        <!-- Canvas optionnel pour les confettis ou message brutaliste -->
+                        <div class="confetti-container" id="confetti-canvas-holder"></div>
+
+                        <button class="btn-action-primary" id="btn-finish-quiz">Retour au chapitre</button>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="main-footer">
+        <p>&copy; 2026 - Site de Révisions Estivales pour Élève de 4ème. Conçu pour le passage en 3ème.</p>
+    </footer>
+
+    <!-- Scripts de l'application -->
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
