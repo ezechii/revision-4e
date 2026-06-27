@@ -818,10 +818,17 @@ function initVideoActivity(chapter) {
     const moduleVideo = document.getElementById('module-video');
     const container = moduleVideo.querySelector('.video-activity-container');
     const completeBtn = document.getElementById('btn-complete-video');
+    const openYtBtn = document.getElementById('btn-open-youtube');
     
     // Rétablir la visibilité initiale du cours vidéo
     container.classList.remove('hidden');
     completeBtn.classList.remove('hidden');
+    if (openYtBtn) {
+        openYtBtn.classList.remove('hidden');
+        if (chapter.videoUrl) {
+            openYtBtn.href = chapter.videoUrl.replace('/embed/', '/watch?v=');
+        }
+    }
     
     // Supprimer l'écran de complétion précédent s'il existe
     const oldCompletion = moduleVideo.querySelector('.video-completion-box-custom');
@@ -869,6 +876,7 @@ function initVideoActivity(chapter) {
         // Cacher les éléments de travail
         container.classList.add('hidden');
         completeBtn.classList.add('hidden');
+        if (openYtBtn) openYtBtn.classList.add('hidden');
         
         // Créer et afficher l'écran de bilan de la vidéo
         const completionBox = document.createElement('div');
