@@ -90,6 +90,14 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Historique Hebdomadaire (Quotas) -->
+                            <div class="stat-card">
+                                <h3>Historique Hebdomadaire (Quotas)</h3>
+                                <ul class="parent-weekly-history" id="parent-weekly-history-list">
+                                    <!-- Rempli dynamiquement en JS (ex: "Semaine du 22/06 : 180 / 150 XP [Atteint]") -->
+                                </ul>
+                            </div>
                         </div>
 
                         <!-- Historique des Quiz -->
@@ -125,6 +133,27 @@
                     </div>
                 </div>
             </article>
+
+            <!-- Défi de la Semaine -->
+            <section class="neo-card weekly-challenge-card" id="weekly-card">
+                <div class="weekly-header">
+                    <span class="challenge-icon">🎯</span>
+                    <div>
+                        <h2>Défi de la semaine</h2>
+                        <p>Atteins ton quota de points pour ouvrir le coffre de la semaine !</p>
+                    </div>
+                </div>
+                <div class="weekly-progress-box">
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="weekly-progress-fill" style="width: 0%;"></div>
+                    </div>
+                    <span class="weekly-xp-lbl" id="weekly-xp-text">0 / 150 XP</span>
+                </div>
+                <div class="weekly-reward-box">
+                    <div class="chest-icon closed" id="weekly-chest">🔒</div>
+                    <span class="reward-desc" id="weekly-reward-desc">Coffre hebdomadaire (+50 XP bonus)</span>
+                </div>
+            </section>
 
             <!-- GRILLE DES MATIÈRES -->
             <section class="subjects-section">
@@ -241,6 +270,22 @@
                     <span class="activity-subject-tag" id="activity-subject-tag">Matière</span>
                     <h2 class="activity-title-text" id="activity-title-text">Activité</h2>
                 </div>
+            </div>
+
+            <!-- Module 0 : Vidéo Cours -->
+            <div id="module-video" class="activity-module hidden">
+                <div class="video-activity-container">
+                    <div class="video-wrapper">
+                        <iframe id="video-iframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                    <div class="neo-card video-notes-card">
+                        <h3>💡 Les 3 points clés à retenir :</h3>
+                        <ul id="video-keypoints-list" class="notes-list">
+                            <!-- Rempli en JS -->
+                        </ul>
+                    </div>
+                </div>
+                <button id="btn-complete-video" class="neo-btn">🎥 J'ai fini de regarder ! (+5 XP)</button>
             </div>
 
             <!-- SUB-VIEW 1 : FICHE MÉMO -->
